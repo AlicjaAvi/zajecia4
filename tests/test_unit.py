@@ -2,7 +2,7 @@ import pytest
 
 from pydantic import ValidationError
 from src.models import Apartment
-
+from src.models import Tenant
 
 def test_apartment_fields():
     data = Apartment(
@@ -43,3 +43,51 @@ def test_apartment_from_dict():
     data['area_m2'] = "25m2" # Invalid field
     with pytest.raises(ValidationError):
         wrong_apartment = Apartment(**data)
+
+def test_tenant_creation():
+    tenant = Tenant(
+        name="Jan Kowalski",
+        apartment="A1",
+        room="101",
+        rent_pln=2000.0,
+        deposit_pln=2000.0,
+        date_agreement_from="2024-01-01",
+        date_agreement_to="2024-12-31"
+    )
+
+    assert tenant.name == "Jan Kowalski"
+    assert tenant.apartment == "A1"
+    assert tenant.room == "101"
+    assert tenant.rent_pln == 2000.0
+    assert tenant.deposit_pln == 2000.0
+    assert tenant.date_agreement_from == "2024-01-01"
+    assert tenant.date_agreement_to == "2024-12-31"
+
+
+def test_tenant_from_dict():
+    data = {
+        "name": "Anna Nowak",
+        "apartment": "B2",
+        "room": "202",
+        "rent_pln": 2500.0,
+        "deposit_pln": 2500.0,
+        "date_agreement_from": "2024-02-01",
+        "date_agreement_to": "2024-12-31"
+    }
+
+    tenant = Tenant(**data)
+
+    assert tenant.name == "Anna Nowak"
+    assert tenant.apartment == "B2"
+    assert tenant.room == "202"
+    assert tenant.rent_pln == 2500.0
+
+
+def test_tenant_from_dict_validation_error():
+    data = {
+        "name": "Anna Nowak"
+        # brak reszty pól → powinien być błąd
+    }
+
+    with pytest.raises(Exception):
+        Tenant(**data)
